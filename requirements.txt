@@ -1,0 +1,4 @@
+# Must match the Spark version installed on the cluster
+pyspark==3.5.10
+# PySpark 3.5 MLlib requires NumPy 1.x
+numpy==1.26.4

@@ -1,0 +1,40 @@
+# Dataset (MovieLens license does not allow redistribution)
+data/
+ml-1m/
+*.dat
+*.zip
+
+# Hadoop / Spark binaries
+*.tar.gz
+*.tgz
+
+# Trained models and runtime output
+models/
+logs/
+*.log
+metastore_db/
+spark-warehouse/
+derby.log
+
+# Secrets
+.ssh/
+id_rsa*
+id_ed25519*
+*.pem
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Personal working notes
+MASTER_PROMPT.md

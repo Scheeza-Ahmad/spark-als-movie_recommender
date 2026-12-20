@@ -1,0 +1,4 @@
+# Scripts and configs run on Ubuntu, so always use LF line endings
+* text=auto eol=lf
+*.png binary
+*.jpg binary
