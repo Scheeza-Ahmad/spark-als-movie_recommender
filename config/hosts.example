@@ -1,0 +1,5 @@
+# Cluster entries for /etc/hosts. The same lines go on every laptop.
+# Replace the IP addresses with your own (see docs/MANUAL.md, section 2).
+192.168.1.50  master
+192.168.1.51  worker1
+192.168.1.52  worker2
