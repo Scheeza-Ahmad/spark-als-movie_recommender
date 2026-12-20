@@ -72,6 +72,7 @@ The full setup guide is in [docs/MANUAL.md](docs/MANUAL.md). It is written phase
 ├── config/     Hadoop and Spark configuration files
 ├── docs/       Setup manual and images
 ├── input/      Example input for new-user recommendations
+├── notebooks/  Single-machine test on Google Colab
 ├── results/    Timings, metrics and charts
 ├── scripts/    Cluster setup and data preparation scripts
 └── src/        Training and recommendation code
