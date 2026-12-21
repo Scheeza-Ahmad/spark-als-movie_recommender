@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import logging
 import shutil
@@ -23,6 +24,10 @@ import zipfile
 from pathlib import Path
 
 DATASET_URL = "https://files.grouplens.org/datasets/movielens/ml-1m.zip"
+# SHA-256 of the official ml-1m.zip (its MD5 matches the one GroupLens
+# publishes: c4d9eecfca2ab87c1945afe126590906). Every download is checked
+# against it, so a changed or broken file is never used.
+DATASET_SHA256 = "a6898adb50b9ca05aa231689da44c217cb524e7ebd39d264c56e2832f2c54e20"
 # Some Python builds (for example the ones uv installs) do not look in the
 # system certificate store. These are the usual places of that store on Linux.
 SYSTEM_CA_FILES = ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
@@ -37,16 +42,48 @@ log = logging.getLogger("prepare_data")
 
 
 def download(target: Path) -> None:
-    """Download the dataset unless the file is already there."""
+    """Download the dataset unless the file is already there.
+
+    The GroupLens certificate comes from a root (emSign) that some systems,
+    such as Google Colab and Windows, do not trust. In that case the file is
+    downloaded without the certificate check and accepted only if its SHA-256
+    matches the official archive.
+    """
     if target.exists():
         log.info("Using the existing file %s", target)
         return
     log.info("Downloading %s", DATASET_URL)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
-    with urllib.request.urlopen(DATASET_URL, context=ssl_context()) as response, partial.open("wb") as out:
-        shutil.copyfileobj(response, out)
+    try:
+        fetch(partial, ssl_context())
+    except urllib.error.URLError as error:
+        if not isinstance(error.reason, ssl.SSLCertVerificationError):
+            raise
+        log.warning("This system does not trust the site's certificate (%s).", error.reason.verify_message)
+        log.warning("Downloading again and checking the file's SHA-256 instead.")
+        fetch(partial, ssl._create_unverified_context())
+    digest = sha256(partial)
+    if digest != DATASET_SHA256:
+        partial.unlink()
+        raise ValueError(f"downloaded file has SHA-256 {digest}, expected {DATASET_SHA256}")
+    log.info("SHA-256 matches the official archive")
     partial.replace(target)
+
+
+def fetch(target: Path, context: ssl.SSLContext) -> None:
+    """Save DATASET_URL to target."""
+    with urllib.request.urlopen(DATASET_URL, context=context, timeout=60) as response, target.open("wb") as out:
+        shutil.copyfileobj(response, out)
+
+
+def sha256(path: Path) -> str:
+    """Return the SHA-256 of a file as hex."""
+    digest = hashlib.sha256()
+    with path.open("rb") as file:
+        for block in iter(lambda: file.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def ssl_context() -> ssl.SSLContext:
@@ -105,7 +142,7 @@ def main() -> int:
     except FileNotFoundError:
         log.error("%s not found. Add --download, or give its path with --zip.", args.zip)
         return 1
-    except urllib.error.URLError as error:
+    except (urllib.error.URLError, TimeoutError) as error:
         log.error("Download failed: %s", error)
         return 1
     except (zipfile.BadZipFile, KeyError, ValueError) as error:
