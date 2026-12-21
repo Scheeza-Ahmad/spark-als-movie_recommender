@@ -1,0 +1,23 @@
+Google Colab, one machine (local[*]), 2026-12-21
+Input: input/my_favorites.csv as written in notebooks/colab_test.ipynb
+
+"Toy Story" -> Toy Story (1995)
+"A Bug's Life" -> Bug's Life, A (1998)
+"Aladdin" -> Aladdin (1992)
+"The Lion King" -> Lion King, The (1994)
+"Babe" -> Babe (1995)
+"The Terminator" -> Terminator, The (1984)
+
+Top 10 recommendations
+
+ #  Score  Movie                                               Genres
+ 1   4.82  Toy Story 2 (1999)                                  Animation, Children's, Comedy
+ 2   4.65  Mulan (1998)                                        Animation, Children's
+ 3   4.62  Tarzan (1999)                                       Animation, Children's
+ 4   4.61  Newsies (1992)                                      Children's, Musical
+ 5   4.61  Mighty, The (1998)                                  Drama
+ 6   4.60  Little Mermaid, The (1989)                          Animation, Children's, Comedy, Musical, Romance
+ 7   4.57  Beauty and the Beast (1991)                         Animation, Children's, Musical
+ 8   4.44  Green Mile, The (1999)                              Drama, Thriller
+ 9   4.42  Beyond Rangoon (1995)                               Drama, War
+10   4.40  Life Is Beautiful (La Vita è bella) (1997)          Comedy, Drama

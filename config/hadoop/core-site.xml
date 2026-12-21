@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  Same file on every laptop. scripts/configure_node.sh copies it to
+  /opt/hadoop/etc/hadoop/. See docs/MANUAL.md, section 5.
+-->
+<configuration>
+  <!-- Address of the NameNode: every laptop finds HDFS here -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://master:9000</value>
+  </property>
+
+  <!-- Base folder for HDFS data on each laptop. The default (/tmp) is
+       emptied at every reboot, which would lose the file system. -->
+  <property>
+    <name>hadoop.tmp.dir</name>
+    <value>/home/hadoop/hadoop_data</value>
+  </property>
+</configuration>

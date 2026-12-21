@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  Same file on every laptop. scripts/configure_node.sh copies it to
+  /opt/hadoop/etc/hadoop/. See docs/MANUAL.md, section 5.
+-->
+<configuration>
+  <!-- Each block is stored on 2 DataNodes, so the data survives
+       when one laptop leaves the cluster -->
+  <property>
+    <name>dfs.replication</name>
+    <value>2</value>
+  </property>
+
+  <!-- Where the NameNode keeps the file list (used on the master only) -->
+  <property>
+    <name>dfs.namenode.name.dir</name>
+    <value>file://${hadoop.tmp.dir}/namenode</value>
+  </property>
+
+  <!-- Where each DataNode keeps its blocks -->
+  <property>
+    <name>dfs.datanode.data.dir</name>
+    <value>file://${hadoop.tmp.dir}/datanode</value>
+  </property>
+
+  <!-- Web page of the NameNode, reachable from the other laptops -->
+  <property>
+    <name>dfs.namenode.http-address</name>
+    <value>master:9870</value>
+  </property>
+
+  <!-- Secondary NameNode on the master too. The default (0.0.0.0) makes
+       start-dfs.sh log in to "0.0.0.0" over SSH, which fails. -->
+  <property>
+    <name>dfs.namenode.secondary.http-address</name>
+    <value>master:9868</value>
+  </property>
+</configuration>

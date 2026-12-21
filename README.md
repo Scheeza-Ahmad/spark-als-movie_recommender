@@ -7,7 +7,7 @@ Scalable movie recommendation engine on a self-hosted, multi-node Apache Spark a
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-> **Status:** planning complete, cluster setup in progress. Sections marked _planned_ are not built yet.
+> **Status:** training and recommendation code tested on one machine (Google Colab). Cluster setup scripts written; the multi-laptop run is next. Sections marked _planned_ are not built yet.
 
 ## Overview
 
@@ -42,8 +42,9 @@ flowchart TB
 
 ## Features
 
-- Distributed ALS training on a Spark Standalone cluster (_planned_)
-- Recommendations for new users from a simple CSV of favourite movies (_planned_)
+- ALS training with hyperparameter search on a validation split, tested on one machine; cluster run _planned_
+- Recommendations for new users from a simple CSV of favourite movies, with forgiving title matching
+- Scripted, checksum-verified installation of Java, Hadoop and Spark on every node
 - Scalability benchmarks across different worker counts (_planned_)
 - Fault-tolerance tests for Spark and HDFS (_planned_)
 
@@ -60,11 +61,35 @@ flowchart TB
 
 ## Results
 
-_Planned:_ RMSE, scalability chart and sample recommendations.
+First run on one machine (Google Colab, `local[*]`), MovieLens 1M split 70/10/20:
+
+| Model | Test RMSE |
+|---|---|
+| Always predict the average rating | 1.119 |
+| ALS, rank 20, regParam 0.05, 10 iterations | **0.860** |
+
+The four settings tried on the validation set, and the timings, are in [results/metrics_colab.json](results/metrics_colab.json). For a user who liked *Toy Story*, *A Bug's Life*, *Aladdin*, *The Lion King* and *Babe*, and disliked *The Terminator*, the top three recommendations are *Toy Story 2*, *Mulan* and *Tarzan* ([full list](results/recommendations_colab.txt)).
+
+_Planned:_ the same run on the cluster, and a scalability chart for 1, 2 and 3 workers.
 
 ## Quick start
 
-The full setup guide is in [docs/MANUAL.md](docs/MANUAL.md). It is written phase by phase as the cluster is built.
+The full setup guide is in [docs/MANUAL.md](docs/MANUAL.md). In short, after Ubuntu 22.04 and the network are set up on every laptop:
+
+```bash
+# [ALL NODES]
+git clone https://github.com/Scheeza-Ahmad/spark-als-movie_recommender.git
+cd spark-als-movie_recommender
+bash scripts/install_software.sh
+bash scripts/configure_node.sh
+
+# [MASTER]
+bash scripts/setup_ssh.sh master worker1 worker2
+hdfs namenode -format -nonInteractive   # once only
+bash scripts/start_cluster.sh
+```
+
+To try the code on one machine first, open [notebooks/colab_test.ipynb](https://colab.research.google.com/github/Scheeza-Ahmad/spark-als-movie_recommender/blob/main/notebooks/colab_test.ipynb) in Google Colab.
 
 ## Project structure
 

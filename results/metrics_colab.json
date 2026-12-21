@@ -1,0 +1,36 @@
+{
+  "ratings": 1000209,
+  "rank": 20,
+  "reg_param": 0.05,
+  "max_iter": 10,
+  "test_rmse": 0.859901653720766,
+  "baseline_rmse": 1.1187563583054474,
+  "final_training_seconds": 29.39539126100135,
+  "spark_master": "local[*]",
+  "trials": [
+    {
+      "rank": 10,
+      "reg_param": 0.05,
+      "validation_rmse": 0.8673328957745726,
+      "seconds": 47.21204451899939
+    },
+    {
+      "rank": 10,
+      "reg_param": 0.1,
+      "validation_rmse": 0.8750360371280893,
+      "seconds": 26.659215237999888
+    },
+    {
+      "rank": 20,
+      "reg_param": 0.05,
+      "validation_rmse": 0.8652710138113262,
+      "seconds": 30.49247515800016
+    },
+    {
+      "rank": 20,
+      "reg_param": 0.1,
+      "validation_rmse": 0.8711272637710118,
+      "seconds": 26.749563037999906
+    }
+  ]
+}
