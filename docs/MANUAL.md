@@ -63,8 +63,8 @@ Fill in one row per laptop before you start. Give the master role to the laptop 
 | Hostname | Role | Model | CPU | RAM | Free disk | Ubuntu runs as |
 |---|---|---|---|---|---|---|
 | `master` (provisional) | Master | HP ZBook 14u G5 | i7-8650U, 4 cores | 16 GB | 256 GB (D:), 33 GB (C:) | To be decided |
-| `worker1` | Worker | | | | | |
-| `worker2` | Worker | | | | | |
+| `worker1` | Worker | To be confirmed | i5-1135G7, 4 cores | 12 GB | To be confirmed | To be decided |
+| `worker2` | Worker | Lenovo 83HR | i7-13620H, 10 cores | 24 GB | 628 GB (C:) | To be decided |
 
 You need at least two DataNodes, because each block is stored twice. With only two laptops, the master must also run a DataNode and a Spark Worker.
 

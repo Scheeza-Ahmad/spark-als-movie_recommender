@@ -14,6 +14,8 @@ import argparse
 import csv
 import io
 import logging
+import shutil
+import ssl
 import sys
 import urllib.error
 import urllib.request
@@ -21,6 +23,9 @@ import zipfile
 from pathlib import Path
 
 DATASET_URL = "https://files.grouplens.org/datasets/movielens/ml-1m.zip"
+# Some Python builds (for example the ones uv installs) do not look in the
+# system certificate store. These are the usual places of that store on Linux.
+SYSTEM_CA_FILES = ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt")
 EXPECTED_RATINGS = 1_000_209
 
 FILES = {
@@ -39,8 +44,25 @@ def download(target: Path) -> None:
     log.info("Downloading %s", DATASET_URL)
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(".part")
-    urllib.request.urlretrieve(DATASET_URL, partial)
+    with urllib.request.urlopen(DATASET_URL, context=ssl_context()) as response, partial.open("wb") as out:
+        shutil.copyfileobj(response, out)
     partial.replace(target)
+
+
+def ssl_context() -> ssl.SSLContext:
+    """Return an SSL context that trusts the system certificates.
+
+    Falls back to the system certificate file when this Python's own
+    certificate store is empty, so HTTPS also works in a uv or conda Python.
+    """
+    context = ssl.create_default_context()
+    if not context.get_ca_certs():
+        for ca_file in SYSTEM_CA_FILES:
+            if Path(ca_file).exists():
+                log.info("Using the system certificates in %s", ca_file)
+                context.load_verify_locations(cafile=ca_file)
+                break
+    return context
 
 
 def convert(archive: zipfile.ZipFile, member: str, header: list[str], target: Path) -> int:
