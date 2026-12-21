@@ -393,7 +393,8 @@ Expected: Java 11, `Hadoop 3.3.6`, `version 3.5.10`, and `/opt/hadoop /opt/spark
 
 | Problem | Likely cause | Fix |
 |---|---|---|
-| `checksum ... does not match` | The download broke off | Run the script again; it downloads the file again |
+| `checksum ... does not match` | The file arrived damaged | Run the script again; it deleted the file and downloads it again |
+| `the download of ... stopped` or `could not download ....sha512` | The internet connection dropped | Run the script again; a half-finished download continues where it stopped |
 | `/opt/hadoop exists but is not Hadoop 3.3.6` | Another version was installed earlier | `sudo mv /opt/hadoop /opt/hadoop.old` (or `/opt/spark`), then run the script again |
 | `hadoop: command not found` | The terminal was opened before the script ran | Open a new terminal, or run `source /etc/profile.d/cluster-env.sh` |
 | `Could not get lock /var/lib/dpkg/lock` | Ubuntu is installing updates in the background | Wait a few minutes and run the script again |

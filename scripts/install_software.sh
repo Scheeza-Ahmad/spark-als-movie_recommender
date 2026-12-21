@@ -58,14 +58,18 @@ install_tarball() {
     mkdir -p "$DOWNLOAD_DIR"
     if [ ! -f "$file" ]; then
         echo "Downloading $url"
-        wget -q --show-progress -O "$file.part" "$url"
+        # -c continues a download that was cut off in an earlier run
+        wget -c -q --show-progress -O "$file.part" "$url" \
+            || die "the download of $(basename "$url") stopped (network problem?). Run the script again; it continues where it stopped."
         mv "$file.part" "$file"
     fi
 
     echo "Checking the SHA-512 checksum"
-    local expected actual
+    local sums expected actual
+    sums=$(wget -q --tries=5 -O - "$url.sha512") \
+        || die "could not download $(basename "$url").sha512 (network problem?). Run the script again; the downloaded file is kept."
     # The .sha512 files come in two layouts, so take the 128-digit hash itself
-    expected=$(wget -q -O - "$url.sha512" | grep -oE '[0-9a-fA-F]{128}' | sed -n 1p | tr 'A-F' 'a-f')
+    expected=$(grep -oE '[0-9a-fA-F]{128}' <<<"$sums" | sed -n 1p | tr 'A-F' 'a-f' || true)
     actual=$(sha512sum "$file" | cut -d' ' -f1)
     if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
         rm -f "$file"
